@@ -1,0 +1,599 @@
+@import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;600;900&display=swap');
+
+:root {
+  --bg: #070b10;
+  --panel: #0d1520;
+  --border: #1a2a3a;
+  --accent: #00e5ff;
+  --accent2: #ff6b35;
+  --green: #39ff6e;
+  --yellow: #ffd600;
+  --red: #ff3d57;
+  --dim: #2a4060;
+  --text: #b0cce0;
+  --textdim: #4a6880;
+  --ch1: #39ff6e;
+  --ch2: #ffd600;
+  --ch3: #ff6b35;
+  --ch4: #c084fc;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Share Tech Mono', monospace;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  user-select: none;
+}
+
+.titlebar {
+  height: 38px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  padding: 0 16px 0 80px;
+  -webkit-app-region: drag;
+  flex-shrink: 0;
+}
+
+.titlebar-title {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 3px;
+  color: var(--accent);
+  text-transform: uppercase;
+}
+
+.titlebar-model {
+  margin-left: auto;
+  font-size: 10px;
+  color: var(--textdim);
+  letter-spacing: 2px;
+}
+
+.status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--dim);
+  margin-right: 8px;
+  transition: background 0.3s, box-shadow 0.3s;
+  flex-shrink: 0;
+}
+
+.status-dot.connected {
+  background: var(--green);
+  box-shadow: 0 0 8px var(--green);
+}
+
+.app {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 220px 1fr 220px;
+  grid-template-rows: 1fr;
+  overflow: hidden;
+}
+
+.panel-left,
+.panel-right {
+  background: var(--panel);
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.panel-left {
+  border-right: 1px solid var(--border);
+}
+
+.panel-right {
+  border-left: 1px solid var(--border);
+}
+
+.section {
+  padding: 14px 14px 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.section-title {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 3px;
+  color: var(--textdim);
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+
+.ip-row {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+input[type="text"] {
+  flex: 1;
+  background: var(--bg);
+  border: 1px solid var(--dim);
+  color: var(--text);
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 12px;
+  padding: 7px 10px;
+  border-radius: 3px;
+  outline: none;
+  transition: border-color 0.2s;
+  width: 100%;
+}
+
+input[type="text"]:focus {
+  border-color: var(--accent);
+}
+
+.btn {
+  background: transparent;
+  border: 1px solid var(--dim);
+  color: var(--textdim);
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 11px;
+  padding: 7px 12px;
+  border-radius: 3px;
+  cursor: pointer;
+  letter-spacing: 1px;
+  transition: all 0.15s;
+  white-space: nowrap;
+}
+
+.btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.btn.primary {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: rgba(0, 229, 255, 0.05);
+}
+
+.btn.primary:hover {
+  background: rgba(0, 229, 255, 0.12);
+}
+
+.btn.danger {
+  border-color: var(--red);
+  color: var(--red);
+}
+
+.btn.danger:hover {
+  background: rgba(255, 61, 87, 0.1);
+}
+
+.btn.active {
+  background: rgba(0, 229, 255, 0.15);
+  border-color: var(--accent);
+  color: var(--accent);
+  box-shadow: 0 0 10px rgba(0, 229, 255, 0.2);
+}
+
+.btn:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+.ch-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.ch-toggle {
+  width: 32px;
+  height: 18px;
+  border-radius: 9px;
+  border: 1px solid var(--dim);
+  background: var(--bg);
+  cursor: pointer;
+  position: relative;
+  transition: all 0.2s;
+  flex-shrink: 0;
+}
+
+.ch-toggle::after {
+  content: '';
+  position: absolute;
+  left: 2px;
+  top: 2px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--dim);
+  transition: all 0.2s;
+}
+
+.ch-toggle.on {
+  border-color: var(--ch-color);
+  background: rgba(var(--ch-color-rgb), 0.1);
+}
+
+.ch-toggle.on::after {
+  left: 16px;
+  background: var(--ch-color);
+  box-shadow: 0 0 6px var(--ch-color);
+}
+
+.ch-label {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.ch-scale {
+  font-size: 10px;
+  color: var(--textdim);
+  margin-left: auto;
+}
+
+.trig-row {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.trig-row .btn {
+  flex: 1;
+  padding: 6px 4px;
+  font-size: 10px;
+  text-align: center;
+}
+
+.rate-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.rate-label {
+  font-size: 10px;
+  color: var(--textdim);
+}
+
+input[type="range"] {
+  flex: 1;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.rate-val {
+  font-size: 10px;
+  color: var(--accent);
+  width: 40px;
+  text-align: right;
+}
+
+.scope-area {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  position: relative;
+}
+
+.scope-toolbar {
+  height: 40px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.toolbar-label {
+  font-size: 10px;
+  color: var(--textdim);
+  letter-spacing: 1px;
+}
+
+.toolbar-val {
+  font-size: 11px;
+  color: var(--text);
+}
+
+.toolbar-sep {
+  width: 1px;
+  height: 20px;
+  background: var(--border);
+}
+
+.scope-canvas-wrap {
+  flex: 1;
+  position: relative;
+  background: #050810;
+  overflow: hidden;
+}
+
+canvas#waveform {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.scope-grid {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: linear-gradient(rgba(0, 229, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 229, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(rgba(0, 229, 255, 0.02) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 229, 255, 0.02) 1px, transparent 1px);
+  background-size: 10% 10%, 10% 10%, 2% 2%, 2% 2%;
+}
+
+.scope-crosshair {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.scope-crosshair::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  border-top: 1px solid rgba(0, 229, 255, 0.12);
+}
+
+.scope-crosshair::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  border-left: 1px solid rgba(0, 229, 255, 0.12);
+}
+
+.scope-label {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  pointer-events: none;
+}
+
+.scope-label-title {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 18px;
+  font-weight: 600;
+  color: rgba(0, 229, 255, 0.15);
+  letter-spacing: 6px;
+  text-transform: uppercase;
+}
+
+.scope-label-sub {
+  font-size: 11px;
+  color: rgba(0, 229, 255, 0.08);
+  letter-spacing: 3px;
+  margin-top: 6px;
+}
+
+.scanline {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 3px,
+    rgba(0, 0, 0, 0.03) 3px,
+    rgba(0, 0, 0, 0.03) 4px
+  );
+  pointer-events: none;
+}
+
+.meas-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.meas-cell {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 8px;
+}
+
+.meas-name {
+  font-size: 9px;
+  color: var(--textdim);
+  letter-spacing: 1px;
+  margin-bottom: 4px;
+  text-transform: uppercase;
+}
+
+.meas-val {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.meas-unit {
+  font-size: 9px;
+  color: var(--textdim);
+  margin-top: 1px;
+}
+
+.i2c-toolbar {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.i2c-toolbar .btn {
+  flex: 1;
+  font-size: 10px;
+  padding: 6px;
+}
+
+.i2c-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 10px;
+}
+
+.i2c-table th {
+  font-size: 9px;
+  letter-spacing: 1px;
+  color: var(--textdim);
+  text-align: left;
+  padding: 4px 6px;
+  border-bottom: 1px solid var(--border);
+  font-weight: normal;
+  text-transform: uppercase;
+}
+
+.i2c-table td {
+  padding: 4px 6px;
+  border-bottom: 1px solid rgba(26, 42, 58, 0.5);
+  color: var(--text);
+}
+
+.i2c-table tr:hover td {
+  background: rgba(0, 229, 255, 0.03);
+}
+
+.i2c-addr {
+  color: var(--accent);
+}
+
+.i2c-data {
+  color: var(--green);
+}
+
+.i2c-type {
+  color: var(--yellow);
+}
+
+.i2c-scroll {
+  max-height: 200px;
+  overflow-y: auto;
+}
+
+.i2c-scroll::-webkit-scrollbar {
+  width: 4px;
+}
+
+.i2c-scroll::-webkit-scrollbar-track {
+  background: var(--bg);
+}
+
+.i2c-scroll::-webkit-scrollbar-thumb {
+  background: var(--dim);
+  border-radius: 2px;
+}
+
+.statusbar {
+  height: 24px;
+  background: var(--panel);
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+  gap: 16px;
+  flex-shrink: 0;
+}
+
+.status-item {
+  font-size: 10px;
+  color: var(--textdim);
+  letter-spacing: 1px;
+}
+
+.status-item span {
+  color: var(--text);
+}
+
+.status-item.err span {
+  color: var(--red);
+}
+
+.toast {
+  position: fixed;
+  bottom: 32px;
+  left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  background: var(--panel);
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  font-size: 11px;
+  padding: 8px 20px;
+  border-radius: 3px;
+  opacity: 0;
+  transition: all 0.2s;
+  pointer-events: none;
+  letter-spacing: 1px;
+  z-index: 100;
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+.toast.err {
+  border-color: var(--red);
+  color: var(--red);
+}
+
+.ch1 {
+  color: var(--ch1);
+}
+
+.ch2 {
+  color: var(--ch2);
+}
+
+.ch3 {
+  color: var(--ch3);
+}
+
+.ch4 {
+  color: var(--ch4);
+}
+
+.no-data {
+  text-align: center;
+  padding: 20px;
+  color: var(--textdim);
+  font-size: 11px;
+  letter-spacing: 1px;
+}
+
+::-webkit-scrollbar {
+  width: 4px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--dim);
+  border-radius: 2px;
+}

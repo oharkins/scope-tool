@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DSOX1204G Scope Viewer</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="titlebar">
+    <div id="statusDot" class="status-dot"></div>
+    <div class="titlebar-title">Scope Viewer</div>
+    <div class="titlebar-model">DSOX1204G</div>
+  </div>
+
+  <div class="app">
+    <div class="panel-left">
+      <div class="section">
+        <div class="section-title">Connection</div>
+        <div class="ip-row" style="margin-bottom:8px">
+          <input type="text" id="ipInput" value="10.58.82.102" placeholder="IP Address" />
+        </div>
+        <div style="display:flex;gap:6px">
+          <button class="btn primary" id="btnConnect" onclick="doConnect()">CONNECT</button>
+          <button class="btn danger" id="btnDisconnect" onclick="doDisconnect()" disabled>DISCONNECT</button>
+        </div>
+        <div id="idnText" style="font-size:9px;color:var(--textdim);margin-top:8px;line-height:1.5;word-break:break-all"></div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">Channels</div>
+        <div id="chToggles">
+          <div class="ch-row">
+            <div class="ch-toggle on" id="tog1" style="--ch-color:var(--ch1);--ch-color-rgb:57,255,110" onclick="toggleCh(1)"></div>
+            <span class="ch-label ch1">CH1</span>
+            <span class="ch-scale" id="scale1">—</span>
+          </div>
+          <div class="ch-row">
+            <div class="ch-toggle" id="tog2" style="--ch-color:var(--ch2);--ch-color-rgb:255,214,0" onclick="toggleCh(2)"></div>
+            <span class="ch-label ch2">CH2</span>
+            <span class="ch-scale" id="scale2">—</span>
+          </div>
+          <div class="ch-row">
+            <div class="ch-toggle" id="tog3" style="--ch-color:var(--ch3);--ch-color-rgb:255,107,53" onclick="toggleCh(3)"></div>
+            <span class="ch-label ch3">CH3</span>
+            <span class="ch-scale" id="scale3">—</span>
+          </div>
+          <div class="ch-row">
+            <div class="ch-toggle" id="tog4" style="--ch-color:var(--ch4);--ch-color-rgb:192,132,252" onclick="toggleCh(4)"></div>
+            <span class="ch-label ch4">CH4</span>
+            <span class="ch-scale" id="scale4">—</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">Trigger</div>
+        <div class="trig-row">
+          <button class="btn" id="btnRun" onclick="doRun()" disabled>RUN</button>
+          <button class="btn" id="btnStop" onclick="doStop()" disabled>STOP</button>
+          <button class="btn" id="btnSingle" onclick="doSingle()" disabled>SINGLE</button>
+        </div>
+        <div style="margin-top:12px">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px">
+            <div>
+              <div style="font-size:9px;color:var(--textdim);margin-bottom:4px">SOURCE</div>
+              <select id="trigSource" style="width:100%;background:var(--bg);border:1px solid var(--dim);color:var(--text);font-family:inherit;font-size:11px;padding:5px;border-radius:3px" onchange="doTriggerUpdate()" disabled>
+                <option value="1" selected>CH1</option>
+                <option value="2">CH2</option>
+                <option value="3">CH3</option>
+                <option value="4">CH4</option>
+              </select>
+            </div>
+            <div>
+              <div style="font-size:9px;color:var(--textdim);margin-bottom:4px">SLOPE</div>
+              <select id="trigSlope" style="width:100%;background:var(--bg);border:1px solid var(--dim);color:var(--text);font-family:inherit;font-size:11px;padding:5px;border-radius:3px" onchange="doTriggerUpdate()" disabled>
+                <option value="POS" selected>RISING</option>
+                <option value="NEG">FALLING</option>
+                <option value="EITH">EITHER</option>
+              </select>
+            </div>
+          </div>
+          <div style="margin-bottom:8px">
+            <div style="font-size:9px;color:var(--textdim);margin-bottom:4px">MODE</div>
+            <select id="trigMode" style="width:100%;background:var(--bg);border:1px solid var(--dim);color:var(--text);font-family:inherit;font-size:11px;padding:5px;border-radius:3px" onchange="doTriggerUpdate()" disabled>
+              <option value="EDGE" selected>EDGE</option>
+              <option value="GLIT">GLITCH</option>
+              <option value="PATT">PATTERN</option>
+            </select>
+          </div>
+          <div>
+            <div style="font-size:9px;color:var(--textdim);margin-bottom:4px">LEVEL (V)</div>
+            <div style="display:flex;gap:6px;align-items:center">
+              <input type="number" id="trigLevel" value="0" step="0.1" style="flex:1;background:var(--bg);border:1px solid var(--dim);color:var(--text);font-family:inherit;font-size:11px;padding:5px;border-radius:3px" disabled />
+              <button class="btn" style="font-size:10px;padding:4px 8px" id="btnTrigSet" onclick="doTriggerUpdate()" disabled>SET</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">Capture</div>
+        <div class="trig-row">
+          <button class="btn primary" id="btnStream" onclick="toggleStream()" disabled>▶ STREAM</button>
+          <button class="btn" id="btnSnap" onclick="doSnap()" disabled>SNAP</button>
+        </div>
+        <div class="rate-row">
+          <span class="rate-label">RATE</span>
+          <input type="range" id="rateSlider" min="200" max="3000" step="100" value="500" oninput="updateRate(this.value)" />
+          <span class="rate-val" id="rateVal">500ms</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="scope-area">
+      <div class="scope-toolbar">
+        <span class="toolbar-label">TIMEBASE</span>
+        <span class="toolbar-val" id="tbVal">—</span>
+        <div class="toolbar-sep"></div>
+        <span class="toolbar-label">SAMPLE RATE</span>
+        <span class="toolbar-val" id="srVal">—</span>
+        <div class="toolbar-sep"></div>
+        <span class="toolbar-label">POINTS</span>
+        <span class="toolbar-val" id="ptVal">—</span>
+        <div class="toolbar-sep"></div>
+        <span class="toolbar-label" id="streamLabel" style="color:var(--textdim)">IDLE</span>
+      </div>
+      <div class="scope-canvas-wrap">
+        <div class="scope-grid"></div>
+        <div class="scope-crosshair"></div>
+        <div class="scanline"></div>
+        <canvas id="waveform"></canvas>
+        <div class="scope-label" id="scopeLabel">
+          <div class="scope-label-title">DSOX1204G</div>
+          <div class="scope-label-sub">CONNECT TO BEGIN</div>
+        </div>
+      </div>
+      <div class="statusbar">
+        <div class="status-item">STATUS: <span id="statusText">DISCONNECTED</span></div>
+        <div class="status-item">IP: <span id="statusIp">—</span></div>
+        <div class="status-item" id="errItem" style="margin-left:auto;display:none">ERROR: <span id="errText"></span></div>
+      </div>
+    </div>
+
+    <div class="panel-right">
+      <div class="section">
+        <div class="section-title">Measurements · <span id="measCh" class="ch1">CH1</span></div>
+        <div class="meas-grid" id="measGrid">
+          <div class="meas-cell"><div class="meas-name">FREQ</div><div class="meas-val" id="m-frequency">—</div><div class="meas-unit">Hz</div></div>
+          <div class="meas-cell"><div class="meas-name">PERIOD</div><div class="meas-val" id="m-period">—</div><div class="meas-unit">s</div></div>
+          <div class="meas-cell"><div class="meas-name">Vrms</div><div class="meas-val" id="m-vrms">—</div><div class="meas-unit">V</div></div>
+          <div class="meas-cell"><div class="meas-name">Vpp</div><div class="meas-val" id="m-vpp">—</div><div class="meas-unit">V</div></div>
+          <div class="meas-cell"><div class="meas-name">Vmax</div><div class="meas-val" id="m-vmax">—</div><div class="meas-unit">V</div></div>
+          <div class="meas-cell"><div class="meas-name">Vmin</div><div class="meas-val" id="m-vmin">—</div><div class="meas-unit">V</div></div>
+        </div>
+        <button class="btn" style="width:100%;margin-top:8px;font-size:10px" id="btnMeasure" onclick="doMeasure()" disabled>REFRESH</button>
+      </div>
+
+      <div class="section">
+        <div class="section-title">I2C Decode</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px">
+          <div>
+            <div style="font-size:9px;color:var(--textdim);margin-bottom:4px">CLK CH</div>
+            <select id="i2cClk" style="width:100%;background:var(--bg);border:1px solid var(--dim);color:var(--text);font-family:inherit;font-size:11px;padding:5px;border-radius:3px">
+              <option value="1">CH1</option><option value="2" selected>CH2</option><option value="3">CH3</option><option value="4">CH4</option>
+            </select>
+          </div>
+          <div>
+            <div style="font-size:9px;color:var(--textdim);margin-bottom:4px">DATA CH</div>
+            <select id="i2cData" style="width:100%;background:var(--bg);border:1px solid var(--dim);color:var(--text);font-family:inherit;font-size:11px;padding:5px;border-radius:3px">
+              <option value="1">CH1</option><option value="2">CH2</option><option value="3" selected>CH3</option><option value="4">CH4</option>
+            </select>
+          </div>
+        </div>
+        <div class="i2c-toolbar">
+          <button class="btn" id="btnI2CSetup" onclick="doI2CSetup()" disabled>SETUP</button>
+          <button class="btn" id="btnI2CRead" onclick="doI2CRead()" disabled>READ FRAMES</button>
+        </div>
+        <div class="i2c-scroll">
+          <table class="i2c-table">
+            <thead><tr><th>TIME</th><th>TYPE</th><th>ADDR</th><th>DATA</th></tr></thead>
+            <tbody id="i2cBody"><tr><td colspan="4" class="no-data">No frames</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">1-Wire Decode</div>
+        <div style="margin-bottom:8px">
+          <div style="font-size:9px;color:var(--textdim);margin-bottom:4px">DATA CH</div>
+          <select id="oneWireData" style="width:100%;background:var(--bg);border:1px solid var(--dim);color:var(--text);font-family:inherit;font-size:11px;padding:5px;border-radius:3px">
+            <option value="1" selected>CH1</option><option value="2">CH2</option><option value="3">CH3</option><option value="4">CH4</option>
+          </select>
+        </div>
+        <div class="i2c-toolbar">
+          <button class="btn" id="btnOneWireSetup" onclick="doOneWireSetup()" disabled>SETUP</button>
+          <button class="btn" id="btnOneWireRead" onclick="doOneWireRead()" disabled>READ FRAMES</button>
+        </div>
+        <div class="i2c-scroll">
+          <table class="i2c-table">
+            <thead><tr><th>TIME</th><th>TYPE</th><th>DATA</th></tr></thead>
+            <tbody id="oneWireBody"><tr><td colspan="3" class="no-data">No frames</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">UART Decode</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px">
+          <div>
+            <div style="font-size:9px;color:var(--textdim);margin-bottom:4px">DATA CH</div>
+            <select id="uartData" style="width:100%;background:var(--bg);border:1px solid var(--dim);color:var(--text);font-family:inherit;font-size:11px;padding:5px;border-radius:3px">
+              <option value="1" selected>CH1</option><option value="2">CH2</option><option value="3">CH3</option><option value="4">CH4</option>
+            </select>
+          </div>
+          <div>
+            <div style="font-size:9px;color:var(--textdim);margin-bottom:4px">BAUD</div>
+            <input type="number" id="uartBaud" value="9600" min="300" max="115200" style="width:100%;background:var(--bg);border:1px solid var(--dim);color:var(--text);font-family:inherit;font-size:11px;padding:5px;border-radius:3px" />
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:8px">
+          <div>
+            <div style="font-size:9px;color:var(--textdim);margin-bottom:4px">DATA BITS</div>
+            <select id="uartDataBits" style="width:100%;background:var(--bg);border:1px solid var(--dim);color:var(--text);font-family:inherit;font-size:11px;padding:5px;border-radius:3px">
+              <option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8" selected>8</option>
+            </select>
+          </div>
+          <div>
+            <div style="font-size:9px;color:var(--textdim);margin-bottom:4px">PARITY</div>
+            <select id="uartParity" style="width:100%;background:var(--bg);border:1px solid var(--dim);color:var(--text);font-family:inherit;font-size:11px;padding:5px;border-radius:3px">
+              <option value="NONE" selected>None</option><option value="EVEN">Even</option><option value="ODD">Odd</option>
+            </select>
+          </div>
+          <div>
+            <div style="font-size:9px;color:var(--textdim);margin-bottom:4px">STOP BITS</div>
+            <select id="uartStopBits" style="width:100%;background:var(--bg);border:1px solid var(--dim);color:var(--text);font-family:inherit;font-size:11px;padding:5px;border-radius:3px">
+              <option value="1" selected>1</option><option value="2">2</option>
+            </select>
+          </div>
+        </div>
+        <div class="i2c-toolbar">
+          <button class="btn" id="btnUARTSetup" onclick="doUARTSetup()" disabled>SETUP</button>
+          <button class="btn" id="btnUARTRead" onclick="doUARTRead()" disabled>READ FRAMES</button>
+          <button class="btn" id="btnUARTExport" onclick="doUARTExport()" disabled>EXPORT</button>
+        </div>
+        <div class="i2c-scroll">
+          <table class="i2c-table">
+            <thead><tr><th>TIME</th><th>TYPE</th><th>DATA</th></tr></thead>
+            <tbody id="uartBody"><tr><td colspan="3" class="no-data">No frames</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">RS-485 Decode</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px">
+          <div>
+            <div style="font-size:9px;color:var(--textdim);margin-bottom:4px">POS (+) CH</div>
+            <select id="rs485Pos" style="width:100%;background:var(--bg);border:1px solid var(--dim);color:var(--text);font-family:inherit;font-size:11px;padding:5px;border-radius:3px">
+              <option value="1" selected>CH1</option><option value="2">CH2</option><option value="3">CH3</option><option value="4">CH4</option>
+            </select>
+          </div>
+          <div>
+            <div style="font-size:9px;color:var(--textdim);margin-bottom:4px">NEG (-) CH</div>
+            <select id="rs485Neg" style="width:100%;background:var(--bg);border:1px solid var(--dim);color:var(--text);font-family:inherit;font-size:11px;padding:5px;border-radius:3px">
+              <option value="1">CH1</option><option value="2" selected>CH2</option><option value="3">CH3</option><option value="4">CH4</option>
+            </select>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px">
+          <div>
+            <div style="font-size:9px;color:var(--textdim);margin-bottom:4px">BAUD</div>
+            <input type="number" id="rs485Baud" value="9600" min="300" max="115200" style="width:100%;background:var(--bg);border:1px solid var(--dim);color:var(--text);font-family:inherit;font-size:11px;padding:5px;border-radius:3px" />
+          </div>
+          <div>
+            <div style="font-size:9px;color:var(--textdim);margin-bottom:4px">DATA BITS</div>
+            <select id="rs485DataBits" style="width:100%;background:var(--bg);border:1px solid var(--dim);color:var(--text);font-family:inherit;font-size:11px;padding:5px;border-radius:3px">
+              <option value="8" selected>8</option>
+            </select>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px">
+          <div>
+            <div style="font-size:9px;color:var(--textdim);margin-bottom:4px">PARITY</div>
+            <select id="rs485Parity" style="width:100%;background:var(--bg);border:1px solid var(--dim);color:var(--text);font-family:inherit;font-size:11px;padding:5px;border-radius:3px">
+              <option value="NONE" selected>None</option><option value="EVEN">Even</option><option value="ODD">Odd</option>
+            </select>
+          </div>
+          <div>
+            <div style="font-size:9px;color:var(--textdim);margin-bottom:4px">STOP BITS</div>
+            <select id="rs485StopBits" style="width:100%;background:var(--bg);border:1px solid var(--dim);color:var(--text);font-family:inherit;font-size:11px;padding:5px;border-radius:3px">
+              <option value="1" selected>1</option><option value="2">2</option>
+            </select>
+          </div>
+        </div>
+        <div class="i2c-toolbar">
+          <button class="btn" id="btnRS485Setup" onclick="doRS485Setup()" disabled>SETUP</button>
+          <button class="btn" id="btnRS485Read" onclick="doRS485Read()" disabled>READ FRAMES</button>
+          <button class="btn" id="btnRS485Export" onclick="doRS485Export()" disabled>EXPORT</button>
+        </div>
+        <div class="i2c-scroll">
+          <table class="i2c-table">
+            <thead><tr><th>TIME</th><th>TYPE</th><th>DATA</th></tr></thead>
+            <tbody id="rs485Body"><tr><td colspan="3" class="no-data">No frames</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">SPI Decode</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px">
+          <div>
+            <div style="font-size:9px;color:var(--textdim);margin-bottom:4px">CLK CH</div>
+            <select id="spiClk" style="width:100%;background:var(--bg);border:1px solid var(--dim);color:var(--text);font-family:inherit;font-size:11px;padding:5px;border-radius:3px">
+              <option value="1" selected>CH1</option><option value="2">CH2</option><option value="3">CH3</option><option value="4">CH4</option>
+            </select>
+          </div>
+          <div>
+            <div style="font-size:9px;color:var(--textdim);margin-bottom:4px">MOSI CH</div>
+            <select id="spiMosi" style="width:100%;background:var(--bg);border:1px solid var(--dim);color:var(--text);font-family:inherit;font-size:11px;padding:5px;border-radius:3px">
+              <option value="1">CH1</option><option value="2" selected>CH2</option><option value="3">CH3</option><option value="4">CH4</option>
+            </select>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px">
+          <div>
+            <div style="font-size:9px;color:var(--textdim);margin-bottom:4px">MISO CH</div>
+            <select id="spiMiso" style="width:100%;background:var(--bg);border:1px solid var(--dim);color:var(--text);font-family:inherit;font-size:11px;padding:5px;border-radius:3px">
+              <option value="1">CH1</option><option value="2">CH2</option><option value="3" selected>CH3</option><option value="4">CH4</option>
+            </select>
+          </div>
+          <div>
+            <div style="font-size:9px;color:var(--textdim);margin-bottom:4px">CS CH</div>
+            <select id="spiCs" style="width:100%;background:var(--bg);border:1px solid var(--dim);color:var(--text);font-family:inherit;font-size:11px;padding:5px;border-radius:3px">
+              <option value="1">CH1</option><option value="2">CH2</option><option value="3">CH3</option><option value="4" selected>CH4</option>
+            </select>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:8px">
+          <div>
+            <div style="font-size:9px;color:var(--textdim);margin-bottom:4px">CPOL</div>
+            <select id="spiPolarity" style="width:100%;background:var(--bg);border:1px solid var(--dim);color:var(--text);font-family:inherit;font-size:11px;padding:5px;border-radius:3px">
+              <option value="0" selected>0</option><option value="1">1</option>
+            </select>
+          </div>
+          <div>
+            <div style="font-size:9px;color:var(--textdim);margin-bottom:4px">CPHA</div>
+            <select id="spiPhase" style="width:100%;background:var(--bg);border:1px solid var(--dim);color:var(--text);font-family:inherit;font-size:11px;padding:5px;border-radius:3px">
+              <option value="0" selected>0</option><option value="1">1</option>
+            </select>
+          </div>
+          <div>
+            <div style="font-size:9px;color:var(--textdim);margin-bottom:4px">BIT ORDER</div>
+            <select id="spiBitOrder" style="width:100%;background:var(--bg);border:1px solid var(--dim);color:var(--text);font-family:inherit;font-size:11px;padding:5px;border-radius:3px">
+              <option value="MSB" selected>MSB</option><option value="LSB">LSB</option>
+            </select>
+          </div>
+        </div>
+        <div style="margin-bottom:8px">
+          <div style="font-size:9px;color:var(--textdim);margin-bottom:4px">WORD SIZE</div>
+          <input type="number" id="spiWordSize" value="8" min="4" max="16" style="width:100%;background:var(--bg);border:1px solid var(--dim);color:var(--text);font-family:inherit;font-size:11px;padding:5px;border-radius:3px" />
+        </div>
+        <div class="i2c-toolbar">
+          <button class="btn" id="btnSPISetup" onclick="doSPISetup()" disabled>SETUP</button>
+          <button class="btn" id="btnSPIRead" onclick="doSPIRead()" disabled>READ FRAMES</button>
+          <button class="btn" id="btnSPIExport" onclick="doSPIExport()" disabled>EXPORT</button>
+        </div>
+        <div class="i2c-scroll">
+          <table class="i2c-table">
+            <thead><tr><th>TIME</th><th>DIRECTION</th><th>DATA</th></tr></thead>
+            <tbody id="spiBody"><tr><td colspan="3" class="no-data">No frames</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="canvas.js"></script>
+  <script src="ui-state.js"></script>
+  <script src="scope-controls.js"></script>
+  <script src="protocol-decode.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
